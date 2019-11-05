@@ -11,6 +11,7 @@ import {SelectElementContainer} from './elements/select-element-container';
 import {TextareaElementContainer} from './elements/textarea-element-container';
 import {IFrameElementContainer} from './replaced-elements/iframe-element-container';
 import {Context} from '../core/context';
+import {AnchorElementContainer} from './elements/anchor-element-container';
 
 const LIST_OWNERS = ['OL', 'UL', 'MENU'];
 
@@ -90,6 +91,10 @@ const createContainer = (context: Context, element: Element): ElementContainer =
         return new IFrameElementContainer(context, element);
     }
 
+    if (isAnchorElement(element)) {
+        return new AnchorElementContainer(context, element);
+    }
+
     return new ElementContainer(context, element);
 };
 
@@ -134,3 +139,4 @@ export const isSelectElement = (node: Element): node is HTMLSelectElement => nod
 export const isSlotElement = (node: Element): node is HTMLSlotElement => node.tagName === 'SLOT';
 // https://html.spec.whatwg.org/multipage/custom-elements.html#valid-custom-element-name
 export const isCustomElement = (node: Element): node is HTMLElement => node.tagName.indexOf('-') > 0;
+export const isAnchorElement = (node: Element): node is HTMLAnchorElement => node.tagName === 'A';
