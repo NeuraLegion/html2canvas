@@ -269,15 +269,15 @@ export class CanvasRenderer extends Renderer {
 
     renderReplacedElement(
         container: ReplacedElementContainer,
-        curves: BoundCurves,
+        _curves: BoundCurves,
         image: HTMLImageElement | HTMLCanvasElement
     ): void {
         if (image && container.intrinsicWidth > 0 && container.intrinsicHeight > 0) {
             const box = contentBox(container);
-            const path = calculatePaddingBoxPath(curves);
-            this.path(path);
-            this.ctx.save();
-            this.ctx.clip();
+            // const path = calculatePaddingBoxPath(curves);
+            // this.path(path);
+            // this.ctx.save();
+            // this.ctx.clip();
             this.ctx.drawImage(
                 image,
                 0,
@@ -289,7 +289,7 @@ export class CanvasRenderer extends Renderer {
                 box.width,
                 box.height
             );
-            this.ctx.restore();
+            // this.ctx.restore();
         }
     }
 
