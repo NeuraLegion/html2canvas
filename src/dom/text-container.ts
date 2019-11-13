@@ -7,9 +7,9 @@ export class TextContainer {
     text: string;
     textBounds: TextBounds[];
 
-    constructor(context: Context, node: Text, styles: CSSParsedDeclaration) {
+    constructor(context: Context, node: Text, styles: CSSParsedDeclaration, bounds?: TextBounds[]) {
         this.text = transform(node.data, styles.textTransform);
-        this.textBounds = parseTextBounds(context, this.text, styles, node);
+        this.textBounds = bounds || parseTextBounds(context, this.text, styles, node);
     }
 }
 

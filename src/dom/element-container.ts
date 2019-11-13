@@ -19,14 +19,20 @@ export class ElementContainer {
     bounds: Bounds;
     flags = 0;
 
-    constructor(protected readonly context: Context, element: Element) {
-        if (isDebugging(element, DebuggerType.PARSE)) {
+    constructor(
+        protected readonly context: Context,
+        element?: Element,
+        styles?: CSSParsedDeclaration,
+        bounds?: Bounds
+    ) {
+        if (element && isDebugging(element, DebuggerType.PARSE)) {
             debugger;
         }
 
-        this.styles = new CSSParsedDeclaration(context, window.getComputedStyle(element, null));
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        this.styles = styles ?? new CSSParsedDeclaration(context, window.getComputedStyle(element!, null));
 
-        if (isHTMLElementNode(element)) {
+        if (element && isHTMLElementNode(element)) {
             if (this.styles.animationDuration.some((duration) => duration > 0)) {
                 element.style.animationDuration = '0s';
             }
@@ -37,9 +43,10 @@ export class ElementContainer {
             }
         }
 
-        this.bounds = parseBounds(this.context, element);
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        this.bounds = bounds ?? parseBounds(this.context, element!);
 
-        if (isDebugging(element, DebuggerType.RENDER)) {
+        if (element && isDebugging(element, DebuggerType.RENDER)) {
             this.flags |= FLAGS.DEBUG_RENDER;
         }
     }

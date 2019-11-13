@@ -12,15 +12,89 @@ import {TextareaElementContainer} from './elements/textarea-element-container';
 import {IFrameElementContainer} from './replaced-elements/iframe-element-container';
 import {Context} from '../core/context';
 import {AnchorElementContainer} from './elements/anchor-element-container';
+import {WORD_BREAK} from '../css/property-descriptors/word-break';
+import {Bounds} from '../css/layout/bounds';
+import {TextBounds} from '../css/layout/text';
 
 const LIST_OWNERS = ['OL', 'UL', 'MENU'];
+
+const splitTextByLineWrapsLinear = (textNode: Text, range?: Range): Text[] => {
+    range = range || (textNode.ownerDocument as Document).createRange();
+    range.selectNodeContents(textNode);
+
+    const textNodes: Text[] = [];
+    if (range.getClientRects().length > 1) {
+        let i = 0;
+        while (textNode && ++i <= textNode.data.length) {
+            range.setEnd(textNode, i);
+            if (range.getClientRects().length > 1) {
+                textNode = textNode.splitText(i - 1);
+                textNodes.push(textNode.previousSibling as Text);
+                range.selectNodeContents(textNode);
+                i = 0;
+            }
+        }
+
+        if (textNode.data.length) {
+            textNodes.push(textNode);
+        }
+    } else {
+        /*
+          For node that already has single client rect, for properly inherited background color,
+          aux ElementContainer should be created too.
+        */
+        textNodes.push(textNode);
+    }
+
+    return textNodes;
+};
+
+// TODO: trivial space normalization, could be wrong in some cases; improve
+const getNormalizedText = (txt: Text): string => {
+    const parent = txt.parentElement as HTMLElement;
+    return (txt.textContent || '').includes(parent.innerText)
+        ? parent.innerText
+        : (txt.textContent || '').replace(/[\t\n\r ]+/g, ' ');
+};
 
 const parseNodeTree = (context: Context, node: Node, parent: ElementContainer, root: ElementContainer) => {
     for (let childNode = node.firstChild, nextNode; childNode; childNode = nextNode) {
         nextNode = childNode.nextSibling;
 
         if (isTextNode(childNode) && childNode.data.trim().length > 0) {
-            parent.textNodes.push(new TextContainer(context, childNode, parent.styles));
+            /*
+              If node has more than 1 client rect, its bounding polygon is not always rect,
+              so using getBoundingClientRect() further for drawing background leads to incorrect results.
+              Workaround: split text node into single-rect text nodes with putting each one into aux ElementContainer,
+              that inherits background props (color, etc) from parent node.
+            */
+            const r = (node.ownerDocument as Document).createRange();
+            const textNodes = splitTextByLineWrapsLinear(childNode, r);
+
+            const styles = new CSSParsedDeclaration(context, window.getComputedStyle(node as Element, null));
+            /*
+              After "manual" dividing into single client rect element, reset word-break property to avoid
+              redundant additional processing by LineBreaker (see breakText())
+             */
+            styles.wordBreak = WORD_BREAK.NORMAL;
+
+            /*
+              Aux ElementContainer will inherit background color, so parent color can be omited to avoid
+              drawing "invalid" BoundingClientRect.
+             */
+            parent.styles.backgroundColor = 0;
+
+            parent.elements.push(
+                ...textNodes.map((n: Text) => {
+                    r.selectNodeContents(n);
+                    const bounds = Bounds.fromClientRect(context, r.getBoundingClientRect());
+                    const auxTextContainer = new ElementContainer(context, undefined, styles, bounds);
+                    auxTextContainer.textNodes.push(
+                        new TextContainer(context, n, styles, [new TextBounds(getNormalizedText(n), bounds)])
+                    );
+                    return auxTextContainer;
+                })
+            );
         } else if (isElementNode(childNode)) {
             if (isSlotElement(childNode) && childNode.assignedNodes) {
                 childNode.assignedNodes().forEach((childNode) => parseNodeTree(context, childNode, parent, root));
