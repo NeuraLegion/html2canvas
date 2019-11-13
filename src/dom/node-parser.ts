@@ -84,6 +84,14 @@ const parseNodeTree = (context: Context, node: Node, parent: ElementContainer, r
              */
             parent.styles.backgroundColor = 0;
 
+            // TODO: trivial space normalization, could be wrong in some cases; improve
+            const getNormalizedText = (txt: Text): string => {
+                const parent = txt.parentElement as HTMLElement;
+                return (txt.textContent || '').includes(parent.innerText)
+                    ? parent.innerText
+                    : (txt.textContent || '').replace(/[\t\n\r ]+/g, ' ');
+            };
+
             parent.elements.push(
                 ...textNodes.map((n: Text) => {
                     r.selectNodeContents(n);
