@@ -87,13 +87,19 @@ const renderElement = async (element: HTMLElement, opts: Partial<Options>): Prom
         } scrolled to ${-windowBounds.left},${-windowBounds.top}`
     );
 
-    const documentCloner = new DocumentCloner(context, element, cloneOptions);
-    const clonedElement = documentCloner.clonedReferenceElement;
+    let clonedElement: HTMLElement | undefined;
+    let container: HTMLIFrameElement | undefined;
+    if (!opts.cloneDisabled) {
+        const documentCloner = new DocumentCloner(context, element, cloneOptions);
+        clonedElement = documentCloner.clonedReferenceElement;
+        container = await documentCloner.toIFrame(ownerDocument, windowBounds);
+    } else {
+        clonedElement = element;
+    }
+
     if (!clonedElement) {
         return Promise.reject(`Unable to find element in cloned iframe`);
     }
-
-    const container = await documentCloner.toIFrame(ownerDocument, windowBounds);
 
     const {width, height, left, top} =
         isBodyElement(clonedElement) || isHTMLElement(clonedElement)
@@ -139,7 +145,7 @@ const renderElement = async (element: HTMLElement, opts: Partial<Options>): Prom
         canvas = await renderer.render(root);
     }
 
-    if (opts.removeContainer ?? true) {
+    if (container && (opts.removeContainer ?? true)) {
         if (!DocumentCloner.destroy(container)) {
             context.logger.error(`Cannot detach cloned iframe as it is not in the DOM anymore`);
         }

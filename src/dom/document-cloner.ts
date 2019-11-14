@@ -29,6 +29,7 @@ export interface CloneOptions {
     ignoreElements?: (element: Element) => boolean;
     onclone?: (document: Document, element: HTMLElement) => void;
     allowTaint?: boolean;
+    cloneDisabled?: boolean;
 }
 
 export interface WindowOptions {
