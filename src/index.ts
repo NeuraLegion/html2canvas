@@ -116,7 +116,8 @@ const renderElement = async (element: HTMLElement, opts: Partial<Options>): Prom
         y: (opts.y ?? 0) + top,
         width: opts.width ?? Math.ceil(width),
         height: opts.height ?? Math.ceil(height),
-        linkCallback: opts.linkCallback
+        linkCallback: opts.linkCallback,
+        shouldStopCallback: opts.shouldStopCallback
     };
 
     let canvas;
