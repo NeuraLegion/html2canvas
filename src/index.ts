@@ -118,8 +118,10 @@ const renderElement = async (element: HTMLElement, opts: Partial<Options>): Prom
         height: opts.height ?? Math.ceil(height),
         linkCallback: opts.linkCallback,
         shouldStopCallback: opts.shouldStopCallback,
-        shouldStopOnInner: options.shouldStopOnInner,
-        shouldStopTimeframe: options.shouldStopTimeframe
+        shouldStopOnInner: opts.shouldStopOnInner,
+        shouldStopTimeframe: opts.shouldStopTimeframe,
+        nodeProgressClassName: opts.nodeProgressClassName,
+        nodeProgressCallback: opts.nodeProgressCallback
     };
 
     let canvas;

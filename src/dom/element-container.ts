@@ -13,6 +13,7 @@ export const enum FLAGS {
 }
 
 export class ElementContainer {
+    readonly className: string;
     readonly styles: CSSParsedDeclaration;
     readonly textNodes: TextContainer[] = [];
     readonly elements: ElementContainer[] = [];
@@ -49,5 +50,6 @@ export class ElementContainer {
         if (element && isDebugging(element, DebuggerType.RENDER)) {
             this.flags |= FLAGS.DEBUG_RENDER;
         }
+        this.className = element ? element.className : '';
     }
 }
