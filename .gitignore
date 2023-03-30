@@ -1,4 +1,7 @@
-/dist
+/dist/*
+!/dist/types
+!/dist/*.js
+!/dist/*.map
 /tmp
 /build
 /nbproject/
