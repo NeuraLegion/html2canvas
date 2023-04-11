@@ -802,7 +802,7 @@ export class CanvasRenderer extends Renderer {
         if (hasBackground || styles.boxShadow.length) {
             this.ctx.save();
             this.path(backgroundPaintingArea);
-            this.ctx.clip();
+            // this.ctx.clip();
 
             if (!isTransparent(styles.backgroundColor)) {
                 this.ctx.fillStyle = asString(styles.backgroundColor);
